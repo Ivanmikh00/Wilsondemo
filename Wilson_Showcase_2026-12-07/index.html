@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wilson — a solo-built home agent</title>
+  <meta name="description" content="Wilson is a solo-built Context Agent System for the home: voice-first Android, real devices, tool-using agent, bots and artifacts. Active R&D prototype." />
+  <meta property="og:title" content="Wilson — a solo-built home agent" />
+  <meta property="og:description" content="Voice-first Android home agent with real devices, 23 tools, a fleet of bots and an honest failure path. Built by one developer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/screenshots/main-screen.png" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <link rel="icon" href="assets/logo.png" />
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #1a1a1a;
+      --surface-2: #222222;
+      --line: #333333;
+      --text: #f4f2ef;
+      --muted: #b8b5b2;
+      --dim: #8a8a8e;
+      --accent: #7ed694;
+      --accent-soft: #1d3326;
+      --warm: #ff8d28;
+      --warm-soft: #3a2412;
+      --radius: 22px;
+      --max: 1180px;
+      --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; display: block; }
+    h1, h2, h3 { line-height: 1.05; letter-spacing: -0.03em; margin: 0; }
+    h1 { font-size: clamp(3rem, 7vw, 6.4rem); font-weight: 650; }
+    h2 { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 620; }
+    h3 { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; }
+    p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(10, 12, 11, 0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .site-header .wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; min-height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--text); }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .brand span { font-weight: 700; letter-spacing: 0.16em; font-size: 0.82rem; }
+    .nav { display: flex; gap: 22px; font-size: 0.86rem; color: var(--muted); }
+    .nav a { color: var(--muted); }
+    .nav a:hover { color: var(--text); text-decoration: none; }
+    .header-cta {
+      border: 1px solid var(--line); color: var(--text);
+      padding: 9px 14px; border-radius: 999px; font-size: 0.82rem;
+    }
+    .header-cta:hover { border-color: var(--accent); text-decoration: none; }
+
+    .hero { padding: 78px 0 54px; }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+    .eyebrow {
+      color: var(--accent); font-size: 0.74rem; letter-spacing: 0.18em;
+      text-transform: uppercase; font-weight: 700; margin-bottom: 18px;
+    }
+    .lede { color: var(--muted); font-size: 1.16rem; max-width: 54ch; margin-top: 22px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 18px; border-radius: 999px; font-weight: 650; font-size: 0.9rem;
+      background: var(--warm); color: #1a1208; border: 1px solid var(--warm);
+    }
+    .button:hover { text-decoration: none; filter: brightness(1.05); }
+    .button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
+    .button.ghost:hover { border-color: var(--accent); }
+    .hero-facts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; color: var(--dim); font-size: 0.84rem; }
+    .hero-facts li::before { content: "—"; margin-right: 8px; color: var(--accent); }
+
+    .device-frame {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 26px; padding: 10px; box-shadow: 0 40px 90px rgba(0,0,0,0.45);
+    }
+    .device-frame img { border-radius: 18px; aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+    .caption { color: var(--dim); font-size: 0.78rem; margin-top: 10px; text-align: center; }
+
+    .stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stats .wrap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; padding: 26px 0; }
+    .stat strong { display: block; font-size: clamp(1.4rem, 2.4vw, 2rem); letter-spacing: -0.03em; }
+    .stat span { color: var(--dim); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .section { padding: 92px 0; border-bottom: 1px solid var(--line); }
+    .section-head { display: flex; justify-content: space-between; gap: 32px; align-items: end; margin-bottom: 38px; }
+    .section-head p { color: var(--muted); max-width: 52ch; }
+    .section-head .eyebrow { margin-bottom: 10px; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .cards.four { grid-template-columns: repeat(4, 1fr); }
+    .card ul { margin-top: 10px; padding-left: 16px; color: var(--muted); font-size: 0.9rem; }
+    .card ul li { margin: 6px 0; list-style: disc; }
+    .card .link { display: inline-block; margin-top: 16px; font-size: 0.84rem; font-weight: 650; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 26px;
+    }
+    .card h3 { margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+    .card .tag { color: var(--accent); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; margin-bottom: 14px; display: block; }
+
+    .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .shot { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+    .shot figcaption { padding: 16px 18px 18px; color: var(--muted); font-size: 0.86rem; }
+    .shot figcaption strong { color: var(--text); }
+    .shot.dark { border-color: #2b302d; }
+    .shot.dark figcaption { color: #8d978f; }
+    .shot.wide img { aspect-ratio: 2.9 / 1; object-fit: cover; }
+
+    .split { display: grid; grid-template-columns: 0.95fr 1fr; gap: 48px; align-items: start; }
+    .statement { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .statement em { color: var(--accent); font-style: normal; }
+    .muted { color: var(--muted); }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .metric { border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: var(--surface); }
+    .metric strong { display: block; font-size: 1.5rem; letter-spacing: -0.03em; }
+    .metric span { color: var(--dim); font-size: 0.8rem; }
+
+    .quote {
+      border-left: 2px solid var(--accent); padding-left: 20px;
+      font-family: var(--serif); font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+      line-height: 1.35; color: var(--text);
+    }
+    .quote small { display: block; margin-top: 14px; color: var(--dim); font-family: var(--sans); font-size: 0.8rem; }
+
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
+    .flow .box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 18px; min-height: 112px;
+    }
+    .flow .box b { display: block; margin-bottom: 6px; }
+    .flow .box span { color: var(--dim); font-size: 0.84rem; }
+    .flow .arrow { display: none; }
+
+    .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .roadmap .col { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .roadmap .col h3 { margin-bottom: 16px; }
+    .roadmap li { color: var(--muted); font-size: 0.9rem; padding: 7px 0; border-bottom: 1px solid #1c231e; }
+    .roadmap li:last-child { border-bottom: 0; }
+    .roadmap li::before { content: "·"; color: var(--accent); margin-right: 8px; }
+
+    .callout {
+      background: linear-gradient(160deg, #1b130c 0%, #0f0c09 60%);
+      border: 1px solid #4a2f18; border-radius: 26px; padding: 42px;
+    }
+    .callout h2 { max-width: 18ch; }
+    .callout .eyebrow { color: var(--warm); }
+    .callout p { color: #e7c9a8; max-width: 70ch; margin-top: 16px; }
+    .callout ul { margin-top: 20px; display: grid; gap: 8px; }
+    .callout li { color: #f0d6bd; font-size: 0.95rem; }
+    .callout li::before { content: "→"; color: var(--warm); margin-right: 10px; }
+
+    .footer { padding: 40px 0 60px; color: var(--dim); font-size: 0.82rem; }
+    .footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .footer a { color: var(--muted); }
+
+    @media (max-width: 960px) {
+      .nav { display: none; }
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .stats .wrap { grid-template-columns: repeat(2, 1fr); }
+      .cards, .gallery, .roadmap { grid-template-columns: 1fr; }
+      .cards.four { grid-template-columns: 1fr 1fr; }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .section { padding: 70px 0; }
+      .section-head { flex-direction: column; align-items: start; }
+      .callout { padding: 28px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(var(--max), calc(100% - 32px)); }
+      h1 { font-size: 2.8rem; }
+      .stats .wrap, .metric-grid, .flow, .cards.four { grid-template-columns: 1fr; }
+      .header-cta { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img src="assets/logo.png" alt="" />
+      <span>WILSON</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#product">Product</a>
+      <a href="#system">System</a>
+      <a href="#tour">Screens</a>
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#depth">Depth</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#grok">Grok</a>
+    </nav>
+    <a class="header-cta" href="grok.html">Grok brief</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Independent R&amp;D prototype · Android wall panel</p>
+        <h1>A solo-built home agent.</h1>
+        <p class="lede">
+          Voice-first. On-device speech. Real devices, 23 tools, a fleet of bots
+          and an honest failure path. One developer, a very large surface area,
+          and a documented build.
+        </p>
+        <div class="actions">
+          <a class="button" href="grok.html">Read the Grok brief</a>
+          <a class="button ghost" href="#depth">Explore the build</a>
+        </div>
+        <ul class="hero-facts">
+          <li>200k+ lines of Kotlin</li>
+          <li>6,000+ tests</li>
+          <li>23 tool schemas</li>
+          <li>New light Home in migration</li>
+          <li>iOS / watch / web ecosystem planned</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <div class="device-frame">
+          <img src="assets/screenshots/main-screen.png" alt="Wilson main screen with voice, calendar, bots and devices" />
+        </div>
+        <p class="caption">Current build · new light Home with the bots widget</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Project metrics">
+    <div class="wrap">
+      <div class="stat"><strong>200k+</strong><span>lines of Kotlin</span></div>
+      <div class="stat"><strong>6,087</strong><span>tests in the last run</span></div>
+      <div class="stat"><strong>23</strong><span>tool schemas</span></div>
+      <div class="stat"><strong>8</strong><span>main sections</span></div>
+      <div class="stat"><strong>1</strong><span>developer</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="product">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What Wilson does</p>
+          <h2>Local ears, a reasoning brain, real hands.</h2>
+        </div>
+        <p>
+          Common commands never wait for an LLM. Complex work goes to an agent
+          with tools. Long work goes to bots on a PC. Every result is reported
+          honestly.
+        </p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <span class="tag">01 · Voice</span>
+          <h3>On-device hearing</h3>
+          <p>
+            Wake word and Vosk speech recognition run on the tablet. TTS,
+            barge-in and follow-up make a conversation feel natural. Cloud LLM
+            calls receive text, not raw audio; the primary audio path stays local.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag">02 · Agent</span>
+          <h3>Tools with a policy</h3>
+          <p>
+            The agent chooses from 23 validated schemas. Safe actions run,
+            sensitive actions ask, dangerous actions are restricted. Every call
+            is audited.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag">03 · Bots</span>
+          <h3>A second brain on the PC</h3>
+          <p>
+            Delegate research, specs and code review to bots. A durable ledger
+            tracks the run and brings back an artifact — never a fake “done”.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="system">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">System depth</p>
+          <h2>Voice, LLM and bots — in detail.</h2>
+        </div>
+        <p>
+          The interesting part is not that each layer exists. It is that they share
+          one registry, one policy and one honesty rule. The full technical notes are
+          in the linked documents.
+        </p>
+      </div>
+      <div class="cards three">
+        <article class="card">
+          <span class="tag">Voice</span>
+          <h3>Local ears, fast turns</h3>
+          <ul>
+            <li>Vosk small-ru runs on-device; one AudioRecord owner and a mic arbiter.</li>
+            <li>Barge-in, echo gate and hardware AEC; follow-up window after an answer.</li>
+            <li>System TTS; replies are shortened for speech.</li>
+            <li>Speaker identification is local — identification, not authentication.</li>
+            <li>Acoustic wake word, VAD and latency metrics are next.</li>
+            <li>Grok Voice is a planned opt-in cloud mode with local fallback.</li>
+          </ul>
+          <a class="link" href="docs/VOICE.md">Voice details →</a>
+        </article>
+        <article class="card">
+          <span class="tag">LLM</span>
+          <h3>Tools with a policy</h3>
+          <ul>
+            <li>OpenAI-compatible chat completions; GLM/DeepSeek today, Grok planned.</li>
+            <li>23 tool schemas, 19 exposed in chat; native function calling.</li>
+            <li>5-round chat budget with wind-down; background tasks have their own budget.</li>
+            <li>Allow / ask / deny policy, audit of every call, real tool results.</li>
+            <li>Honest failure: a failed answer is reported, not invented.</li>
+            <li>A 100-case RU/EN tool-calling eval is planned.</li>
+          </ul>
+          <a class="link" href="docs/LLM.md">LLM details →</a>
+        </article>
+        <article class="card">
+          <span class="tag">Bots</span>
+          <h3>A second brain on the PC</h3>
+          <ul>
+            <li>Codync Host over an E2E WebSocket; tablets as remote, PC as workshop.</li>
+            <li>Create, update and group bots; groups are virtual rooms.</li>
+            <li>Delegate, check status and cancel a structured brief.</li>
+            <li>Durable ledger: prepared → accepted → running → terminal / unknown.</li>
+            <li>One active run per bot, idempotent ids, anti-flood cooldown.</li>
+            <li>Artifacts and voice calls now; bot board, video calls and routines next.</li>
+          </ul>
+          <a class="link" href="docs/BOTS.md">Bot details →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tour">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Product tour</p>
+          <h2>The surface is the product.</h2>
+        </div>
+        <p>
+          Home is being migrated to the new light widget system. Bots, artifacts
+          and devices are already there; the agent console and extensions are
+          still dark. The migration is visible, not hidden.
+        </p>
+      </div>
+      <div class="gallery">
+        <figure class="shot">
+          <img src="assets/screenshots/main-screen.png" alt="Wilson Home with bots widget" loading="lazy" />
+          <figcaption><strong>Home · bots.</strong> Voice, calendar, tasks, bots, weather and devices in one view.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/screenshots/artifacts.png" alt="Wilson artifacts widget with a research report" loading="lazy" />
+          <figcaption><strong>Artifacts.</strong> Bots return reports, specs, code reviews and price analyses.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/screenshots/devices.png" alt="Wilson devices panel" loading="lazy" />
+          <figcaption><strong>Devices.</strong> Rooms, states and controls; the same capability model feeds voice, agent and UI.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/screenshots/calendar.png" alt="Wilson calendar panel" loading="lazy" />
+          <figcaption><strong>Calendar.</strong> A first-class surface for plans, reminders and the day ahead.</figcaption>
+        </figure>
+        <figure class="shot dark">
+          <img src="assets/screenshots/agent-working.png" alt="Wilson agent turn with tool steps" loading="lazy" />
+          <figcaption><strong>Agent · mid-migration.</strong> Tool steps are visible; the answer is built from the actual result.</figcaption>
+        </figure>
+        <figure class="shot dark">
+          <img src="assets/screenshots/honest-failure.png" alt="Wilson honest failure message" loading="lazy" />
+          <figcaption><strong>Honest failure.</strong> When the model cannot compose an answer, Wilson says so. No fake success.</figcaption>
+        </figure>
+        <figure class="shot dark wide">
+          <img src="assets/screenshots/extensions-agents.png" alt="Wilson ACP agent registry with Grok Build" loading="eager" />
+          <figcaption><strong>Agent registry.</strong> Grok Build already appears among ACP agents; the next step is a first-class provider.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="depth">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Depth</p>
+        <p class="statement">
+          This is not a chat wrapper. It is a <em>whole system</em>: voice,
+          agent, tools, memory, devices, tasks, bots, a PC bridge, a design
+          system and 6,000+ tests — built by one person.
+        </p>
+        <p class="muted" style="margin-top: 22px;">
+          AI agents helped execute and review. The author owned the architecture,
+          product decisions, prompts, safety model and verification. The “solo”
+          claim is about ownership and surface area, not about typing every
+          character without tools.
+        </p>
+        <p class="muted" style="margin-top: 14px;">
+          The source is private. This repository is the evidence pack: current
+          screenshots, architecture, feature matrix, roadmap, timeline and the
+          design mockup.
+        </p>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><strong>200k+</strong><span>lines of Kotlin · 1,100+ files</span></div>
+        <div class="metric"><strong>6,087</strong><span>tests · 0 failures · 3 skipped</span></div>
+        <div class="metric"><strong>23</strong><span>tool schemas · 19 in chat</span></div>
+        <div class="metric"><strong>8</strong><span>sections: home, agent, devices, planning, tasks, cooking, settings, weather</span></div>
+        <div class="metric"><strong>4</strong><span>device paths: Tuya, Tapo, Android TV, Bluetooth</span></div>
+        <div class="metric"><strong>200+</strong><span>design, research and audit documents</span></div>
+        <div class="metric"><strong>16</strong><span>bots in the current host snapshot</span></div>
+        <div class="metric"><strong>1</strong><span>developer</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="honest">
+    <div class="wrap split">
+      <figure class="shot dark" style="margin: 0;">
+        <img src="assets/screenshots/honest-failure.png" alt="Wilson honest failure state" loading="lazy" />
+        <figcaption>The agent reports a failed final answer instead of inventing one.</figcaption>
+      </figure>
+      <div>
+        <p class="eyebrow">Honest by design</p>
+        <p class="quote">
+          “A failed action becomes ‘not available’, not ‘done’. A failed answer
+          becomes an honest error, not a hallucination.”
+          <small>The product rule behind Wilson’s tool loop and UI.</small>
+        </p>
+        <p class="muted" style="margin-top: 24px;">
+          Tool calls are validated, gated and audited. High-impact actions ask
+          before they run. Memory is staged until the owner approves it. The
+          screenshot is a real failure from the current build — kept because it
+          proves the principle.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ecosystem">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Ecosystem</p>
+          <h2>One context. Any device.</h2>
+        </div>
+        <p>
+          The tablet is the home hub. The phone is the remote. The watch is the
+          glance. The PC is the workshop. The web is the control room. iOS, phones,
+          watches, bands and web are planned — the tablet and PC bridge are live.
+        </p>
+      </div>
+      <div class="cards four">
+        <article class="card">
+          <span class="tag">Live / beta</span>
+          <h3>Tablet + PC</h3>
+          <p>
+            Android wall panel for voice, devices, tasks and bots. Codync Host on a
+            PC for research, specs, code review and artifacts.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag">Planned</span>
+          <h3>Phone + iOS</h3>
+          <p>
+            Android phone companion and a native iOS client for voice, approvals,
+            notifications and device control while away from the wall.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag">Planned</span>
+          <h3>Watch + band</h3>
+          <p>
+            Wear OS and Apple Watch glance surfaces for timers, reminders and
+            approvals. Fitness bands feed read-only sleep, steps and heart rate.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag">Planned</span>
+          <h3>Web control room</h3>
+          <p>
+            A dashboard for memory, devices, bots, family roles and audit — the
+            management layer for the ecosystem.
+          </p>
+        </article>
+      </div>
+      <p class="muted" style="margin-top: 22px;">
+        Health data is read-only, consented and never used for medical advice.
+        Identity, pairing, per-device permissions and sync are prerequisites, not
+        afterthoughts. <a href="docs/ECOSYSTEM.md">Read the ecosystem plan →</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Architecture</p>
+          <h2>From microphone to artifact.</h2>
+        </div>
+        <p>
+          One local pipeline, one tool registry, one policy, one durable ledger
+          for bot runs. The details are in
+          <a href="docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.
+        </p>
+      </div>
+      <div class="flow" aria-label="Wilson architecture">
+        <div class="box"><b>Voice</b><span>Wake · Vosk STT · TTS · barge-in</span></div>
+        <div class="box"><b>Fast path</b><span>Lights · scenes · timers · reminders · lists</span></div>
+        <div class="box"><b>Agent</b><span>LLM · tool calls · approvals · audit</span></div>
+        <div class="box"><b>Execution</b><span>Devices · memory · tasks · apps</span></div>
+        <div class="box"><b>PC bridge</b><span>Codync Host · E2E WebSocket</span></div>
+        <div class="box"><b>Bots</b><span>Research · specs · review · artifacts</span></div>
+        <div class="box"><b>UI</b><span>Home · agent · devices · calendar · tasks</span></div>
+        <div class="box"><b>Evidence</b><span>6,000+ tests · audits · checkpoints</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Roadmap</p>
+          <h2>What is done, what is next.</h2>
+        </div>
+        <p>
+          No dates are promised. Trust and context come before scale. The full
+          roadmap is in <a href="docs/ROADMAP.md">ROADMAP.md</a>.
+        </p>
+      </div>
+      <div class="roadmap">
+        <div class="col">
+          <h3>Shipped / beta</h3>
+          <ul>
+            <li>On-device voice, TTS, barge-in</li>
+            <li>Fast path for the home</li>
+            <li>Agent with 23 tools</li>
+            <li>Approved memory</li>
+            <li>Tasks with reports</li>
+            <li>Tuya, Tapo, Android TV, Bluetooth</li>
+            <li>Bots, groups, durable runs</li>
+            <li>New light Home</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>In progress</h3>
+          <ul>
+            <li>Design migration across all screens</li>
+            <li>Acoustic wake word and VAD</li>
+            <li>Skills in the prompt</li>
+            <li>Proactive scheduler</li>
+            <li>Unified bot board</li>
+            <li>Release engineering</li>
+            <li>Grok provider + eval</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>Next / vision</h3>
+          <ul>
+            <li>Training and course pipeline</li>
+            <li>Full Context Agent System</li>
+            <li>Family roles and presence</li>
+            <li>iOS / phone / watch / web ecosystem</li>
+            <li>Health Connect / HealthKit context</li>
+            <li>Bot video calls and routines</li>
+            <li>Home Assistant / Matter</li>
+            <li>External actions with consent</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="grok">
+    <div class="wrap">
+      <div class="callout">
+        <p class="eyebrow">For Grok reviewers</p>
+        <h2>Grok Build is already listed in the registry. Make it the brain.</h2>
+        <p>
+          Wilson is a physical-world Android agent with real devices, tool
+          policies, honest failures and a bot fleet. The next step is a
+          first-class Grok provider and an optional Grok Voice mode — tested
+          on a real wall panel, with a public 100-case Russian/English eval.
+        </p>
+        <ul>
+          <li>Grok as an optional OpenAI-compatible provider with tool calling.</li>
+          <li>Grok Voice realtime with on-device Vosk fallback.</li>
+          <li>A public eval: tool choice, arguments, refusals, latency, cost.</li>
+          <li>An honest case study: where Grok wins, where it fails.</li>
+        </ul>
+        <div class="actions">
+          <a class="button" href="grok.html">Read the Grok brief</a>
+          <a class="button ghost" href="#collaboration">Collaboration</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="collaboration">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Collaboration</p>
+        <h2>Build the product with me.</h2>
+        <p class="muted" style="margin-top: 18px;">
+          Wilson is a personal prototype with production-sized ambition. I am
+          looking for a product team, a smart-home vendor or an AI lab that can
+          turn it into a supported product. The source is private and can be
+          shared under NDA.
+        </p>
+      </div>
+      <div class="cards" style="grid-template-columns: 1fr;">
+        <article class="card">
+          <span class="tag">What I can offer</span>
+          <p>
+            A working prototype, a documented architecture, real-hardware
+            testing, 6,000+ tests, reproducible failure cases and an honest map
+            of what is ready and what is not.
+          </p>
+        </article>
+        <article class="card">
+          <span class="tag">What I need</span>
+          <p>
+            A serious technical contact, a path to productization, an
+            IP/NDA framework and a supported jurisdiction for cloud providers.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Wilson — independent R&amp;D prototype. Not affiliated with or endorsed by xAI, Grok, Tuya, Tapo or Android TV vendors.</p>
+    <p>
+      <a href="README.md">README</a> ·
+      <a href="grok.html">Grok brief</a> ·
+      <a href="docs/COLLABORATION.md">Collaboration</a> ·
+      <a href="LICENSE">License</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

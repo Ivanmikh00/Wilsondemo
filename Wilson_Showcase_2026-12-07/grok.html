@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wilson — Grok reviewer brief</title>
+  <meta name="description" content="A two-minute brief for Grok reviewers: what Wilson is, what is live, what is planned, why Grok, and what the project can give back." />
+  <meta name="theme-color" content="#0d0d0d" />
+  <link rel="icon" href="assets/logo.png" />
+  <style>
+    :root {
+      --bg: #0a0c0b; --surface: #111512; --line: #26322a;
+      --text: #e8efe9; --muted: #9aa69d; --dim: #6f7d73;
+      --accent: #ff8d28; --live: #7ed694; --warm: #ff8d28;
+      --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: min(960px, calc(100% - 48px)); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 20px; }
+    .brand { color: var(--text); font-weight: 700; letter-spacing: 0.16em; font-size: 0.8rem; }
+    .back { color: var(--muted); font-size: 0.85rem; }
+    main { padding: 64px 0 80px; }
+    .eyebrow { color: var(--accent); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; }
+    h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.04em; margin: 14px 0 18px; }
+    h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); letter-spacing: -0.02em; margin: 48px 0 14px; }
+    p { margin: 0 0 14px; color: var(--muted); }
+    .lede { font-size: 1.15rem; color: var(--text); max-width: 62ch; }
+    .notice { border-left: 2px solid var(--warm); padding: 14px 18px; background: #1b130c; color: #e7c9a8; border-radius: 0 12px 12px 0; margin: 24px 0; font-size: 0.92rem; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0 8px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--dim); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+    ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); }
+    li { margin: 7px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+    .card h3 { margin: 0 0 10px; font-size: 1rem; color: var(--text); letter-spacing: -0.01em; }
+    .card p { margin: 0; font-size: 0.92rem; }
+    .summary { margin-top: 48px; padding: 28px; border: 1px solid #294533; border-radius: 20px; background: linear-gradient(160deg, #11251a, #0f1712); }
+    .summary p { color: #cfe0d3; font-size: 1.15rem; font-family: var(--serif); line-height: 1.45; margin: 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; font-size: 0.9rem; }
+    footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--dim); font-size: 0.8rem; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">WILSON</a>
+    <a class="back" href="index.html">← Back to the project</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="eyebrow">For Grok reviewers · two-minute brief</p>
+    <h1>A real Android testbed for Grok.</h1>
+    <p class="lede">
+      Wilson is a solo-built Android home agent with on-device voice, a tool-using
+      agent, real devices, staged memory, a fleet of bots and an honest failure path.
+      The next step is a first-class Grok provider and an optional Grok Voice mode,
+      tested on a real wall panel.
+    </p>
+    <div class="notice">
+      Wilson is an independent project. It is <strong>not affiliated with or endorsed
+      by xAI</strong>. Grok is <strong>not integrated yet</strong>; this page describes
+      the planned integration and the evidence behind it.
+    </div>
+
+    <h2>What is live today</h2>
+    <table>
+      <tr><th>Area</th><th>Evidence</th></tr>
+      <tr><td><strong>Voice</strong></td><td>On-device Vosk STT, TTS, barge-in, follow-up. The primary audio path stays local; a system fallback may use the platform provider.</td></tr>
+      <tr><td><strong>Fast path</strong></td><td>Lights, scenes, timers, reminders and lists without an LLM round-trip.</td></tr>
+      <tr><td><strong>Agent</strong></td><td>OpenAI-compatible chat completions, native tool calling, 23 schemas (19 in chat), approvals and audit.</td></tr>
+      <tr><td><strong>Memory</strong></td><td>Staged facts approved by the owner; bounded buckets; injection hygiene.</td></tr>
+      <tr><td><strong>Devices</strong></td><td>Tuya, Tapo, Android TV and Bluetooth audio on real hardware.</td></tr>
+      <tr><td><strong>Bots</strong></td><td>Codync Host on a PC: create/update/groups, delegate/status/cancel, durable run ledger, artifacts, voice calls.</td></tr>
+      <tr><td><strong>Design</strong></td><td>New light Home with bots, artifacts, energy, delivery and device widgets; migration in progress.</td></tr>
+      <tr><td><strong>Tests</strong></td><td>6,087 tests in the last local run: 0 failures, 3 skipped.</td></tr>
+    </table>
+
+    <h2>What is planned</h2>
+    <ul>
+      <li><strong>Grok provider.</strong> Add Grok to the existing OpenAI-compatible agent loop with tool-calling tests.</li>
+      <li><strong>Grok Voice mode.</strong> Optional speech-to-speech with local Vosk fallback.</li>
+      <li><strong>A 100-case Russian/English eval.</strong> Tool selection, argument accuracy, refusals, latency and cost across Grok and current providers.</li>
+      <li><strong>A public case study.</strong> Where Grok wins, where it fails, what an Android wall panel actually needs.</li>
+      <li><strong>Training/education.</strong> Bots produce a course; the user studies with the agent.</li>
+      <li><strong>Cross-device ecosystem.</strong> Android phone, iOS, watches, fitness bands and a web dashboard — one context, any device.</li>
+    </ul>
+
+    <h2>Why Grok</h2>
+    <ul>
+      <li><strong>Grok Build is already listed in the ACP agent registry</strong> shown in Wilson’s extensions screen.</li>
+      <li>Wilson is a <strong>physical-world agent</strong>: devices, confirmations, audit and honest failures — a useful testbed beyond code generation.</li>
+      <li>It can produce <strong>reproducible feedback</strong> on Russian/English commands, far-field voice, latency and failure handling on Android.</li>
+      <li>Wilson is <strong>provider-agnostic</strong>; Grok would be a measurable option, not a lock-in.</li>
+    </ul>
+
+    <h2>What I ask / what I give</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>What I am asking for</h3>
+        <p>Ultra/API access to run the eval and add a Grok provider; a technical contact for feedback on tool calling and Voice; early access to Voice features if available. Not asking for a grant, an acquisition, a partnership announcement or an “official” badge.</p>
+      </div>
+      <div class="card">
+        <h3>What I can give back</h3>
+        <p>A minimal public Grok Android client with streaming and tool calling; a 100-case eval harness and an honest report; real-hardware testing (tablet, lights, speaker, TV); reproducible bug reports; a public case study and a demo.</p>
+      </div>
+    </div>
+
+    <h2>Honest gaps</h2>
+    <ul>
+      <li>Grok is not integrated today; the current providers are GLM/DeepSeek.</li>
+      <li>The core is private; the public proof would be a sample plus an eval.</li>
+      <li>The design migration is in progress; some screens are still dark.</li>
+      <li>No production release, CI or signed build yet.</li>
+    </ul>
+
+    <div class="summary">
+      <p>
+        A solo developer built a real Android home agent with voice, tools, devices,
+        memory, honest failures and a fleet of bots. Give it Grok and a public eval;
+        it will return reproducible feedback and a credible Android reference.
+      </p>
+    </div>
+
+    <div class="links">
+      <a href="index.html">Project overview</a>
+      <a href="index.html#system">Voice / LLM / Bots</a>
+      <a href="index.html#tour">Screens</a>
+      <a href="index.html#ecosystem">Ecosystem</a>
+      <a href="index.html#architecture">Architecture</a>
+      <a href="index.html#roadmap">Roadmap</a>
+      <a href="index.html#collaboration">Collaboration</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Wilson — independent R&amp;D prototype. Not affiliated with or endorsed by xAI, Grok, Tuya, Tapo or Android TV vendors.
+  </div>
+</footer>
+</body>
+</html>
